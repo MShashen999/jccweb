@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="shortcut icon" href="assets/logo.jpeg" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JCC Travels | Discover Sri Lanka</title>
+    
+    <!-- External Libraries (අපේ ආයුධ ටික) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. VARIABLES (පාට සහ ෆොන්ට්ස්) --- */
+        :root {
+            --primary: #006837;  /* JCC Green */
+            --accent: #F7931E;   /* JCC Orange */
+            --text: #333333;
+            --light: #ffffff;
+            --gray: #f4f7f6;
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-head: 'Cormorant Garamond', serif;
+        }
+
+        html {
+
+            scroll-behavior: smooth;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-main); color: var(--text); background-color: var(--light); overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        ul { list-style: none; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* --- 2. PRELOADER (ලෝඩින් ස්ක්‍රීන්) --- */
+        #preloader { position: fixed; inset: 0; background: var(--primary); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; transition: opacity 0.8s ease; }
+        .loader-logo { font-family: var(--font-head); font-size: 4rem; font-weight: 700; letter-spacing: 5px; }
+        .loader-line { width: 150px; height: 2px; background: rgba(255,255,255,0.2); margin-top: 20px; position: relative; overflow: hidden; }
+        .loader-progress { position: absolute; height: 100%; width: 0%; background: var(--accent); animation: load 1.5s ease-in-out forwards; }
+        @keyframes load { to { width: 100%; } }
+
+        /* --- 3. MODAL POPUP (පැකේජ් විස්තර) --- */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 2000;
+            display: none; justify-content: center; align-items: center; opacity: 0; transition: 0.3s; backdrop-filter: blur(5px);
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-content {
+            background: white; width: 90%; max-width: 800px; max-height: 90vh; border-radius: 15px; overflow-y: auto; 
+            position: relative; transform: translateY(50px); transition: 0.3s;
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        .modal-header { padding: 20px 30px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: white; z-index: 10; }
+        .modal-header h2 { font-family: var(--font-head); font-size: 2rem; color: var(--primary); }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #888; transition: 0.3s; }
+        .close-btn:hover { color: var(--accent); transform: rotate(90deg); }
+        .modal-body { padding: 30px; }
+        .modal-img { width: 100%; height: 300px; object-fit: cover; border-radius: 10px; margin-bottom: 20px; }
+        .modal-desc { font-size: 1rem; line-height: 1.6; margin-bottom: 20px; color: #555; }
+        .modal-highlights h3 { font-size: 1.2rem; margin-bottom: 10px; color: var(--primary); }
+        .modal-highlights ul { list-style: disc; padding-left: 20px; color: #555; margin-bottom: 20px; }
+        .modal-price-tag { font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 20px; }
+        .modal-cta { display: block; width: 100%; text-align: center; padding: 15px; background: var(--accent); color: white; font-weight: 700; text-transform: uppercase; border-radius: 8px; }
+        .modal-cta:hover { background: var(--primary); }
+
+        /* --- 4. NAVIGATION --- */
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 5%; position: fixed; width: 100%; z-index: 1000; transition: 0.3s; }
+        nav.scrolled { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); box-shadow: 0 5px 20px rgba(0,0,0,0.05); padding: 15px 5%; }
+        .brand-name { font-family: var(--font-head); font-size: 2rem; font-weight: 700; color: white; transition: 0.3s; }
+        .brand-sub { font-size: 0.7rem; color: rgba(255,255,255,0.8); letter-spacing: 2px; }
+        nav.scrolled .brand-name { color: var(--primary); }
+        nav.scrolled .brand-sub { color: var(--text); }
+        nav.scrolled .nav-links a { color: var(--text); }
+        nav.scrolled .hamburger { color: var(--text); }
+        .nav-links { display: flex; gap: 40px; }
+        .nav-links a { color: white; font-weight: 500; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
+        .nav-links a:hover { color: var(--accent); }
+        .book-btn { padding: 10px 25px; background: var(--accent); color: white; border-radius: 50px; font-weight: 600; font-size: 0.9rem; }
+        .hamburger { display: none; font-size: 1.5rem; color: white; cursor: pointer; }
+
+        /* HAMBURGER & MOBILE MENU STYLES */
+        .hamburger { display: none; font-size: 1.8rem; color: white; cursor: pointer; z-index: 1001; transition: 0.3s; }
+        
+        /* --- 5. HERO SECTION --- */
+        .hero { height: 100vh; position: relative; display: flex; align-items: center; justify-content: center; text-align: center; color: white; }
+        .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; opacity: 0; transition: opacity 1s ease; }
+        .hero-bg.active { opacity: 1; }
+        .hero-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); z-index: 1; }
+        .hero-content { position: relative; z-index: 2; padding: 0 20px; }
+        .hero h1 { font-family: var(--font-head); font-size: 4.5rem; line-height: 1.1; margin-bottom: 30px; text-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+        .tagline { color: var(--accent); letter-spacing: 3px; text-transform: uppercase; font-weight: 700; margin-bottom: 20px; }
+        .btn-main { padding: 15px 40px; background: var(--primary); color: white; border-radius: 50px; font-weight: 600; }
+        .btn-main:hover {background-color: white; color: var(--primary); transition: all 0.8s linear;}
+        .btn-outline { padding: 15px 40px; border: 2px solid white; color: white; border-radius: 50px; font-weight: 600; margin-left: 10px; }
+        .btn-outline:hover {background-color: white; color: var(--primary); transition: all 0.8s linear;}
+
+        /* --- 6. SECTIONS --- */
+        .section { padding: 100px 0; }
+        .bg-light { background-color: var(--gray); }
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .sub-head { color: var(--accent); text-transform: uppercase; letter-spacing: 2px; font-weight: 700; font-size: 0.9rem; }
+        .section-header h2 { font-size: 3rem; color: var(--primary); margin-top: 10px; }
+        
+        .intro-text { font-size: 1.8rem; text-align: center; max-width: 800px; margin: 0 auto 50px; line-height: 1.5; color: #444; }
+        .highlight { color: var(--primary); font-family: var(--font-head); font-style: italic; font-weight: 700; font-size: 2rem; }
+        .badges-grid { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; }
+        .badge { display: flex; align-items: center; gap: 10px; padding: 10px 25px; border: 1px solid #ddd; border-radius: 50px; color: #666; font-size: 0.9rem; font-weight: 600; }
+        .badge i { color: var(--primary); }
+
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .service-card { background: white; padding: 40px; border-radius: 15px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border-top: 4px solid transparent; }
+        .icon-box { font-size: 2.5rem; color: var(--primary); margin-bottom: 20px; }
+        .service-card h3 { margin-bottom: 15px; font-family: var(--font-head); font-size: 1.5rem; }
+
+        .package-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; }
+        .package-card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05); display: flex; flex-direction: column; }
+        .pkg-img-wrap { height: 250px; position: relative; }
+        .pkg-img { width: 100%; height: 100%; object-fit: cover; }
+        .pkg-tag { position: absolute; top: 15px; right: 15px; background: white; padding: 5px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; color: var(--primary); }
+        .pkg-info { padding: 25px; flex-grow: 1; display: flex; flex-direction: column; }
+        .pkg-info h3 { font-size: 1.5rem; margin-bottom: 10px; font-family: var(--font-head); }
+        .pkg-meta { color: #666; font-size: 0.9rem; margin-bottom: 15px; display: flex; gap: 15px; }
+        .pkg-price { display: block; font-size: 1.2rem; font-weight: 700; color: var(--primary); margin-bottom: 20px; }
+        .pkg-btn { margin-top: auto; display: block; text-align: center; background: #f0f0f0; padding: 12px; border-radius: 8px; color: var(--text); font-weight: 600; font-size: 0.9rem; cursor: pointer; border: none; width: 100%; }
+        .pkg-btn:hover { background: var(--primary); color: white; }
+
+        /* --- 7. FOOTER --- */
+        footer { background: #081c11; color: white; padding: 80px 0 30px; }
+        .footer-content-container {display: flex; align-items: center; justify-content: center;}
+        .footer-flex {display: flex; gap: 200px; justify-content: center; align-items: first baseline;}
+        .footer-logo { font-family: var(--font-head); font-size: 3rem; margin-bottom: 20px; }
+        .col h4 { color: var(--accent); margin-bottom: 20px; font-size: 1.1rem; letter-spacing: 1px; text-transform: uppercase; }
+        .col p { opacity: 0.7; margin-bottom: 10px; font-size: 0.9rem; }
+        .copyright { text-align: center; padding-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); opacity: 0.4; font-size: 0.8rem; letter-spacing: 2px; }
+        .wa-btn { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: #25D366; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 2rem; z-index: 999; box-shadow: 0 5px 20px rgba(37, 211, 102, 0.4); }
+        .contact-div, .contact-div1 { display: flex; gap: 20px;}
+        /* --- MOBILE RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            .nav-links { position: fixed; top: 0; right: -100%; width: 80%; height: 100vh; background: var(--primary); flex-direction: column; justify-content: center; transition: 0.5s; }
+            .nav-links.active { right: 0; }
+            .hamburger { display: block; }
+        }
+
+        @media (max-width: 768px) {
+            /* General */
+            .container { padding: 0 15px; }
+            .section { padding: 60px 0; }
+            
+            /* Typography */
+            .hero h1 { font-size: 2.8rem; }
+            .section-header h2 { font-size: 2.2rem; }
+            .intro-text { font-size: 1.1rem; }
+            .loader-logo { font-size: 3rem; }
+
+            /* Navigation */
+            nav { padding: 15px 5%; }
+            nav.scrolled { padding: 15px 5%; }
+            
+            .hamburger { display: block; }
+            .book-btn { display: none; } /* Hide 'Book Now' in header on mobile to save space */
+            
+            .nav-links { 
+                position: fixed; 
+                top: 0; 
+                right: -100%; 
+                width: 80%; /* Drawer width */
+                height: 100vh; 
+                background: var(--primary); /* Solid background */
+                flex-direction: column; 
+                justify-content: center; 
+                align-items: center;
+                transition: 0.4s ease-in-out;
+                box-shadow: -5px 0 20px rgba(0,0,0,0.2);
+                gap: 30px;
+                padding-top: 60px;
+            }
+            .nav-links.active { right: 0; }
+            .nav-links li a { font-size: 1.2rem; color: white; }
+            
+            /* Hero */
+            .hero-content { padding: 0 15px; }
+            .btn-group { display: flex; flex-direction: column; width: 100%; gap: 15px; }
+            .btn-main, .btn-outline { width: 100%; margin-left: 0; }
+            
+            /* Services & Packages */
+            .services-grid, .package-grid { grid-template-columns: 1fr; }
+            .package-card { max-width: 400px; margin: 0 auto; }
+            .service-card { max-width: 400px; margin: 0 auto; }
+
+            /* Footer */
+            .footer-flex { display: flex; flex-direction: column; gap: 30px; align-items: center; justify-content: center; }
+            .col { display: flex; flex-direction: column; justify-content: center; align-items: center;}
+            .contact-div, .contact-div1 { justify-content: center; }
+            
+            /* Modal */
+            .modal-content { width: 95%; max-height: 80vh; margin: 10px; }
+            .modal-img { height: 200px; }
+            .modal-header h2 { font-size: 1.5rem; }
+        }
+
+        /* Very Small Screens */
+        @media (max-width: 480px) {
+            .hero h1 { font-size: 2.5rem; }
+            .section-header h2 { font-size: 2rem; }
+            .badges-grid { flex-direction: column; align-items: center; }
+            .badge { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. PRELOADER -->
+    <div id="preloader">
+        <div class="loader-logo">JCC</div>
+        <div class="loader-line"><div class="loader-progress"></div></div>
+    </div>
+
+    <!-- 2. PACKAGE DETAIL POPUP (MODAL) -->
+    <div class="modal-overlay" id="packageModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Package Name</h2>
+                <button class="close-btn" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <img id="modalImg" src="" alt="Package Image" class="modal-img">
+                <div class="modal-details">
+                    <p id="modalDesc" class="modal-desc"></p>
+                    <div class="modal-highlights">
+                        <h3>Highlights</h3>
+                        <ul id="modalList"></ul>
+                    </div>
+                    <div class="modal-price-tag" id="modalPrice"></div>
+                    <a href="#" id="modalWhatsApp" class="modal-cta" target="_blank">Book Now via WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. NAVIGATION -->
+    <nav id="navbar">
+        <div class="brand-logo">
+            <span class="brand-name">JCC</span>
+            <span class="brand-sub">TRAVELS</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#tours">Packages</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <a href="#contact" class="book-btn">Book Now</a>
+        <div class="hamburger"><i class="fa-solid fa-bars"></i></div>
+    </nav>
+
+    <!-- 4. HERO SECTION -->
+    <section id="home" class="hero">
+        <div class="hero-overlay"></div>
+        <img src="assets/hero1.jpg" class="hero-bg active" alt="Sri Lanka">
+        <img src="assets/hero2.jpg" class="hero-bg" alt="Nine Arches">
+        <img src="assets/hero3.jpg" class="hero-bg" alt="Beach">
+
+        <div class="hero-content">
+            <p class="tagline">Explore The Unseen</p>
+            <h1>Seamless Journeys,<br>Authentic Experiences.</h1>
+            <div class="btn-group">
+                <a href="#tours" class="btn-main">View Packages</a>
+                <a href="#services" class="btn-outline">Our Services</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. INTRO & TRUST -->
+    <section id="about" class="section intro">
+        <div class="container">
+            <p class="intro-text">
+                We are more than a travel agency. JCC Travels is your <span class="highlight">trusted partner</span> in transportation and tourism, delivering authentic Sri Lankan experiences with safety and precision.
+            </p>
+            <div class="badges-grid">
+                <div class="badge"><i class="fa-solid fa-certificate"></i> Licensed (PV 00245989)</div>
+                <div class="badge"><i class="fa-solid fa-language"></i> German Speaking Guides</div>
+                <div class="badge"><i class="fa-solid fa-shield-halved"></i> 100% Safe Travel</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. SERVICES -->
+    <section id="services" class="section bg-light">
+        <div class="section-header">
+            <p class="sub-head">What We Do</p>
+            <h2>Our Expertise</h2>
+        </div>
+        <div class="services-grid container">
+            <div class="service-card">
+                <div class="icon-box"><i class="fa fa-truck" aria-hidden="true"></i></div>
+                <h3>Transport Logistics</h3>
+                <p>Reliable cargo distribution and passenger transport services across the island.</p>
+            </div>
+            <div class="service-card">
+                <div class="icon-box"><i class="fa fa-map-marker" aria-hidden="true"></i></div>
+                <h3>Inbound Tourism</h3>
+                <p>Curated tour packages designed for international travelers seeking authentic experiences.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. PACKAGES (Dynamic Grid) -->
+    <section id="tours" class="section">
+        <div class="section-header">
+            <p class="sub-head">Curated Experiences</p>
+            <h2>Featured Tours</h2>
+        </div>
+        <div class="package-grid container">
+            <!-- JS වලින් පැකේජ් මෙතනට ලෝඩ් වෙනවා -->
+        </div>
+    </section>
+
+    <!-- 8. FOOTER -->
+    <footer id="contact">
+        <div class="footer-content-container">
+            <div class="footer-flex">
+                <div class="col">
+                    <div class="footer-logo">JCC Travels</div>
+                    <p># 64/6 Piriwena Road, Rathmalana</p>
+                    <div class="reg-no">REG NO: PV 00245989</div>
+                </div>
+                <div class="col">
+                    <h4>Contact</h4>
+                    <div class="contact-div">
+                        <i class="fa-solid fa-phone"></i><p>+94 75 974 9000</p>
+                    </div>
+                    <div class="contact-div1">
+                        <i class="fa-solid fa-envelope"></i><p>jccnatural@gmail.com</p>
+                    </div>
+                    
+                </div>
+                <div class="col">
+                    <h4>Links</h4>
+                    <div class="footer-links">
+                        <a href="#services">Services</a>
+                        <a href="#tours">Tours</a>
+                    </div>
+                </div>
+            </div>    
+        </div>
+        <br><br>
+        <div class="copyright">Designed by SYRO</div>
+    </footer>
+
+    <!-- WhatsApp Button -->
+    <a href="https://wa.me/94759749000" class="wa-btn" target="_blank">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <!-- JS Logic -->
+    <script>
+        // --- 1. DATA (PACKAGE DETAILS) ---
+        const tourPackages = [
+            {
+                id: 1,
+                title: "Soul of Lanka",
+                duration: "10 Days",
+                price: "€1,350",
+                location: "Cultural Triangle",
+                image: "assets/kandy.jpg",
+                tag: "Cultural",
+                desc: "Experience the ancient heritage, rituals, and village life of Sri Lanka.",
+                highlights: ["Sigiriya Rock Fortress", "Polonnaruwa Ancient City", "Kandy Temple of Tooth", "Village Cooking Class"]
+            },
+            {
+                id: 2,
+                title: "Undiscovered North",
+                duration: "10 Days",
+                price: "€1,490",
+                location: "Jaffna & Trinco",
+                image: "assets/Trinco.jpg",
+                tag: "Adventure",
+                desc: "Explore the untouched beauty of Northern and Eastern Sri Lanka.",
+                highlights: ["Jaffna Tamil Culture", "Trincomalee Beaches", "Vedda Community Visit", "Wilpattu Safari"]
+            },
+
+        ];
+
+        // --- 2. LOAD PACKAGES ---
+        const pkgContainer = document.querySelector('.package-grid');
+        if(pkgContainer) {
+            pkgContainer.innerHTML = '';
+            tourPackages.forEach((pkg, index) => {
+                const card = `
+                    <div class="package-card">
+                        <div class="pkg-img-wrap">
+                            <span class="pkg-tag">${pkg.tag}</span>
+                            <img src="${pkg.image}" class="pkg-img">
+                        </div>
+                        <div class="pkg-info">
+                            <h3>${pkg.title}</h3>
+                            <div class="pkg-meta">
+                                <span><i class="fa-regular fa-clock"></i> ${pkg.duration}</span>
+                                <span><i class="fa-solid fa-location-dot"></i> ${pkg.location}</span>
+                            </div>
+                            <span class="pkg-price">${pkg.price} <small>/ person</small></span>
+                            <button onclick="openModal(${index})" class="pkg-btn">View Details</button>
+                        </div>
+                    </div>
+                `;
+                pkgContainer.innerHTML += card;
+            });
+        }
+
+        // --- 3. MODAL LOGIC ---
+        const modal = document.getElementById('packageModal');
+        const modalOverlay = document.querySelector('.modal-overlay');
+
+        window.openModal = function(index) {
+            const pkg = tourPackages[index];
+            document.getElementById('modalTitle').innerText = pkg.title;
+            document.getElementById('modalImg').src = pkg.image;
+            document.getElementById('modalDesc').innerText = pkg.desc;
+            document.getElementById('modalPrice').innerText = pkg.price;
+            
+            const list = document.getElementById('modalList');
+            list.innerHTML = '';
+            if(pkg.highlights) {
+                pkg.highlights.forEach(h => list.innerHTML += `<li>${h}</li>`);
+            }
+            
+            document.getElementById('modalWhatsApp').href = `https://wa.me/94759749000?text=I'm interested in ${pkg.title}`;
+            
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        window.closeModal = function() {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        modalOverlay.addEventListener('click', (e) => {
+            if(e.target === modalOverlay) closeModal();
+        });
+
+        // --- 4. PRELOADER & ANIMATIONS ---
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('preloader').style.opacity = '0';
+                setTimeout(() => document.getElementById('preloader').style.display = 'none', 800);
+                initAnimations();
+            }, 1500);
+        });
+
+        // --- 5. MOBILE MENU ---
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('.nav-links');
+        
+        if(hamburger) {
+            hamburger.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+                
+                // Icon change logic
+                const icon = hamburger.querySelector('i');
+                if (navLinks.classList.contains('active')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-xmark'); // Change to X when open
+                } else {
+                    icon.classList.remove('fa-xmark');
+                    icon.classList.add('fa-bars'); // Change back to bars
+                }
+            });
+        }
+        
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // --- 6. SCROLL EFFECT ---
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+        // --- 7. SLIDER ---
+        const slides = document.querySelectorAll('.hero-bg');
+        let currentSlide = 0;
+        setInterval(() => {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }, 5000);
+
+        // --- 8. SMOOTH SCROLL ---
+        const lenis = new Lenis();
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        // --- 9. GSAP ANIMATIONS ---
+        gsap.registerPlugin(ScrollTrigger);
+        function initAnimations() {
+            gsap.from(".hero h1", { y: 50, opacity: 0, duration: 1.5, ease: "power4.out", delay: 0.5 });
+            gsap.from(".service-card", {
+                scrollTrigger: { trigger: "#services", start: "top 75%" },
+                y: 50, opacity: 0, duration: 1, stagger: 0.2
+            });
+            gsap.from(".package-card", {
+                scrollTrigger: { trigger: "#tours", start: "top 75%" },
+                y: 50, opacity: 0, duration: 1, stagger: 0.2
+            });
+        }
+    </script>
+</body>
+</html>
